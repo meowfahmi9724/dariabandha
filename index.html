@@ -119,6 +119,11 @@ body.d3 #game{background:#0b2318}body.d3 #g3{height:calc(100% - 128px)}
 #game #acts{left:144px;right:10px;bottom:10px;width:auto}#game #acts button{height:50px;margin:0;padding:4px}
 #game #acts div{margin-bottom:8px}#game #acts #dash{width:calc(100% - 112px);display:block;padding:4px}
 #game>button{height:50px;margin:0}
+#game #acts{left:10px;right:10px;bottom:10px}#game.stick #acts{left:144px}
+#game #acts div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#game #acts button{border:1px solid #c9a22c80;border-radius:14px;font-size:15px}
+#game #acts #dash{width:calc(100% - 118px);border:2px solid var(--g)}
+#game>button{right:10px;bottom:10px;width:110px;padding:4px;border:1px solid #c9a22c80;border-radius:14px}
 </style>
 
 </head>
@@ -135,7 +140,7 @@ body.d3 #game{background:#0b2318}body.d3 #g3{height:calc(100% - 128px)}
 <div class="top"><a href="https://www.facebook.com/share/1DTkgQiYxN/" target="_blank" rel="noopener" aria-label="গেমের ফেসবুক পেইজ" class="rd" style="background:#1877f2">f</a><button class="rd" id="hSnd">🔊</button><span class="uw"><button class="rd" id="hUser" onclick="loginPop()" aria-label="প্রোফাইল">👤</button><button class="sign" onclick="loginPop()" id="noName">নাম এন্ট্রি নেই</button></span><button class="rd" id="hSet">⚙️</button><button class="note" onclick="hBoard()">সেরা খেলোয়াড়</button></div>
 <div class="title">দাড়িয়াবান্ধা</div><div class="sub">D A R I A B A N D H A</div>
 <div class="tag">দাগ পার হবি? আগে আমারে পার হ!</div><div class="tag2">নো জুতা, নো রেফারি, শুধু দৌড়।</div>
-<div class="gap"></div><small style="opacity:.8;text-shadow:0 1px 3px #000">ভার্সন ৮</small><div class="dock">
+<div class="gap"></div><small style="opacity:.8;text-shadow:0 1px 3px #000">ভার্সন ৯</small><div class="dock">
 <div class="row"><span class="pill" id="rank">🎖️ নতুন খেলোয়াড়</span><button class="link" onclick="rules()">কীভাবে খেলবেন ▾</button></div>
 <button class="big" onclick="tab(4)">মাঠে নামেন</button>
 <div class="quick"><button onclick="install()">📲<b>অ্যাপ ইন্সটল</b></button><button onclick="setup()">🌤️<b>মাঠের আয়োজন</b></button></div>
@@ -185,7 +190,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function reset(att,score,note){
   setN(mode==='host'||mode==='guest'?roomN:O.per);jsel=null;
   sel={};
-  S={en:S?.en||{},fk:{},trick:{},cd:{},last:{},clock:0,att,score,note,wait:1.5,win:-1,p:[],own:Array(12).fill(-1),n:N,max:O.max,aut:O.auto};
+  S={say:S?.say,en:S?.en||{},fk:{},trick:{},cd:{},last:{},clock:0,att,score,note,wait:1.5,win:-1,p:[],own:Array(12).fill(-1),n:N,max:O.max,aut:O.auto};
   for(let t=0;t<2;t++)for(let i=0;i<N;i++){
     let x,y;
     if(t===att){x=60+i*240/(N-1);y=100}
@@ -203,7 +208,7 @@ const hold={};
 function fake(id,d){
   const team=list[id]?list[id].team:0;let i=S.last[id];
   if(S.p[i]?.t!==team)i=S.p.findIndex(p=>p.t===team);
-  if(i<0||(S.cd[id]||0)>S.clock)return;S.cd[id]=S.clock+2.5;S.fk[i]={d,t:.7};const a=S.p[i];
+  if(i<0||(S.cd[id]||0)>S.clock)return;S.cd[id]=S.clock+2.5;S.fk[i]={d,t:.7};shout('fake',i,true);const a=S.p[i];
   S.p.forEach((g,j)=>{if(g.t!==team&&Math.hypot(g.x-a.x,g.y-a.y)<140&&!(bot(g.t)&&Math.random()<[0,.12,.28][LV]))S.trick[j]={d,t:.9,x:clamp(a.x+d*85,L,R)}});
 }
 // দম: চাপ দিয়ে রাখলে কমে, ছেড়ে দিলে কিছুক্ষণ পর ভরে
@@ -220,6 +225,22 @@ function route(p){
   if(down)return Math.abs(p.x-MID)>3?[MID,y0]:[MID,p.ty];
   return p.y>y0+1?[MID,y0]:[p.tx,y0];
 }
+const LINE={
+ go:['আমি গেলাম!','দেখিস, আমি ঢুকলাম!','পারলে ধর!','সর সর, আইতাছি!','আইজ লবণ আনমুই!'],
+ pass:['গেল গেল!','ওই গেল রে, ধর!','দাগ পার হইয়া গেল!','আরে ধরলি না ক্যান?','পিছে দেখ পিছে!'],
+ oops:['ধুর শালা!','ধুর কুত্তার বাচ্চা!','চোখ কই থুইছিলি?','তোরে দিয়া কিচ্ছু হইব না!','ভাত খাস নাই আইজ?'],
+ got:['ধরছি! ধরছি!','যাবি কই চান্দু?','আমার ঘর দিয়া যাবি?','বাড়িত গিয়া ঘুমা!'],
+ point:['ধুর শালা, ছাইড়া দিলি?','ধুর কুত্তার বাচ্চা, দিয়া দিল পয়েন্ট!','হা কইরা কী দেখস?','তোর লাইগাই হারুম!'],
+ score:['লবণ! লবণ!','সাবাশ বাঘের বাচ্চা!','কেমন দিলাম?','চা খাওয়া এইবার!'],
+ idle:['খাড়ায়া আছিস ক্যান?','ডরাইছস নাকি?','সইন্ধ্যা হইয়া যাইব, আয়!','একটু জিরায়া লই।','মা ভাত খাইতে ডাকতাছে, তাড়াতাড়ি কর!'],
+ fake:['ধোঁকা খাইছে!','ওইদিকে না, এইদিকে!','কেমন ঘুরাইলাম?'],
+ win:['খেলা শেষ! আমরা ওস্তাদ!','হারলে চা খাওয়ান লাগব!']};
+let sayN=0,sayAt=0,heard=0,still=0;
+function shout(kind,i,force){
+  const now=performance.now();if(!force&&now<sayAt)return;sayAt=now+2200;
+  const a=LINE[kind];S.say={n:++sayN,t:a[Math.random()*a.length|0],i};
+}
+const who=team=>{const a=S.p.map((p,i)=>p.t===team?i:-1).filter(i=>i>=0);return a[Math.random()*a.length|0]};
 function ai(team,lv){
   const all=S.p.filter(p=>p.t===team),foe=S.p.filter(p=>p.t!==team);
   const free=p=>S.own[S.p.indexOf(p)]<0;
@@ -266,7 +287,7 @@ function step(dt){
     const b=bot(p.t);
     const speed=b?(p.t===S.att?[94,103,110]:[90,100,106])[LV]:(p.t===S.att?112:110);
     const boost=(b?botFast:fast[S.own[j]])?1.6:1;
-    p.run=Math.hypot(p.tx-p.x,p.ty-p.y)>2;
+    const py=p.y,was=p.run;p.run=Math.hypot(p.tx-p.x,p.ty-p.y)>2;
     const tr=S.trick[j];let [gx,gy]=route(p);if(tr){gx=tr.x;gy=p.y}
     const dx=gx-p.x,dy=gy-p.y,d=Math.hypot(dx,dy),m=Math.min(d,speed*boost*(tr?(tr.t>.45?1.25:.2):1)*dt);
     if(d>0){p.x+=dx/d*m;p.y+=dy/d*m}
@@ -275,10 +296,18 @@ function step(dt){
       if(g){const ax=Math.sign(p.x-g.x)||1,ay=Math.sign(p.y-g.y)||-1;p.x+=ax*speed*dt-(d>0?dx/d*m:0);p.y+=ay*speed*dt*.6-(d>0?dy/d*m:0)}
     }
     limit(p);
+    if(p.t===S.att){
+      const k=LINES.findIndex(y=>(py-y)*(p.y-y)<0);
+      if(k>=0)shout('pass',S.p.findIndex(g=>g.t!==p.t&&g.i===k),true);
+      else if(p.run&&!was&&LINES.some(y=>Math.abs(p.y-y)<80))shout('go',j);
+    }
   }
+  still=S.p.some(p=>p.t===S.att&&p.run)?0:still+dt;
+  if(still>4){still=0;shout('idle',who(Math.random()<.5?S.att:1-S.att))}
   const att=S.p.filter(p=>p.t===S.att),def=S.p.filter(p=>p.t!==S.att);
   if(att.some(a=>def.some(g=>Math.hypot(a.x-g.x,a.y-g.y)<21))){
-    reset(1-S.att,S.score,'ছোঁয়া লেগেছে! দল বদল');return;
+    const lost=S.att;reset(1-S.att,S.score,'ছোঁয়া লেগেছে! দল বদল');
+    const oops=Math.random()<.6;shout(oops?'oops':'got',who(oops?lost:1-lost),true);return;
   }
   for(const a of att){
     if(a.y>465)a.down=true;
@@ -286,7 +315,8 @@ function step(dt){
       S.score[S.att]++;
       const w=S.att;
       reset(S.att,S.score,'লবণ! ১ পয়েন্ট');
-      if(S.score[w]>=S.max)S.win=w;
+      if(S.score[w]>=S.max){S.win=w;shout('win',who(w),true)}
+      else{const sad=Math.random()<.6;shout(sad?'point':'score',who(sad?1-w:w),true)}
       return;
     }
   }
@@ -384,13 +414,8 @@ function fx(now){
   if(AC){if(!amb)amb=noise(0,0,500);amb.gain.value=O.snd&&!$('game').hidden?.05+Math.sin(now/700)*.015:0}
   const k=S.note+S.score+S.att;
   if(k!==seen){seen=k;excite=now+2500;if(AC&&O.snd){whistle();noise(.3,1.4,900)}if(O.vib&&navigator.vibrate)navigator.vibrate(120)}
-  if(now>nextTalk&&S.win<0){
-    nextTalk=now+2600+Math.random()*2000;
-    const crowd=Math.random()<.4,p=S.p[Math.random()*S.p.length|0];
-    const a=crowd?['সাবাশ বাঘের বাচ্চা!','আরে ধর ধর ধর!','দৌড়া দৌড়া!','কী খেলা রে ভাই!','ওই লবণ লইয়া আয়!','চাচা দেখছেন খেলা?','হেই হেই গেল গেল!','এক কাপ চা বাজি!']:p.t===S.att?['আমি গেলাম, দেখিস!','ডাইন দিক ফাঁকা, যা!','খাড়া, এখন যাইস না!','আমারে ধরবি? আয়!','পিছে দেখ, পিছে!']:['ওরে আটকা আটকা!','দাগ ছাড়বি না কইলাম!','আমার ঘর দিয়া যাবি?','ডাইনে যা, ডাইনে!','এইবার পাইছি তোরে!'];
-    const t=a[Math.random()*a.length|0];
-    bubble={t,p:crowd?{x:Math.random()<.5?55:305,y:80+Math.random()*440}:p,end:now+1600};talk(t);
-  }
+  const c=S.say,p=c&&S.p[c.i];
+  if(c&&c.n!==heard){heard=c.n;if(p){bubble={t:c.t,p,end:now+1800};talk(c.t)}}
 }
 function crowd(now){
   const hot=now<excite||S.win>=0,col=['#7b3f3f','#8a7a5c','#3f5f7a','#5d5470','#b9b4a6','#4f6b52'];
@@ -656,7 +681,7 @@ setInterval(()=>{const e=S?.en?.[myId]||{v:100};dash.style.background=`linear-gr
 function stick(e){const r=joy.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*2-1,y=(e.clientY-r.top)/r.height*2-1,d=Math.max(1,Math.hypot(x,y));jv=[x/d,y/d];knob.style.transform=`translate(${jv[0]*34}px,${jv[1]*34}px)`}
 function unstick(){if(!jv)return;jv=null;knob.style.transform='';const p=S.p[jsel];if(p)order(jsel,p.x,p.y)}
 joy.onpointerdown=e=>{joy.setPointerCapture(e.pointerId);stick(e)};joy.onpointermove=e=>jv&&stick(e);joy.onpointerup=joy.onpointercancel=unstick;
-setInterval(()=>{joy.hidden=O.ctl!=='বাটন'||$('game').hidden;if(!joy.hidden&&S&&S.p[jsel]?.t!==me){const k=S.p.findIndex((p,i)=>p.t===me&&(S.own[i]<0||S.own[i]===myId));jsel=k<0?null:k}const p=jv&&S&&S.p[jsel];if(p&&p.t===me)order(jsel,p.x+jv[0]*45,p.y+jv[1]*45)},70);
+setInterval(()=>{joy.hidden=O.ctl!=='বাটন'||$('game').hidden;$('game').classList.toggle('stick',!joy.hidden);if(!joy.hidden&&S&&S.p[jsel]?.t!==me){const k=S.p.findIndex((p,i)=>p.t===me&&(S.own[i]<0||S.own[i]===myId));jsel=k<0?null:k}const p=jv&&S&&S.p[jsel];if(p&&p.t===me)order(jsel,p.x+jv[0]*45,p.y+jv[1]*45)},70);
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e});
 function install(){
   if(ip){ip.prompt();ip=null;return}
