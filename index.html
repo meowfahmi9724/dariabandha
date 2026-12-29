@@ -141,7 +141,8 @@ html[data-th="লাল"] .panel,html[data-th="লাল"] #nav:not([hidden]),ht
 #pz div div div{display:flex;flex-wrap:wrap;gap:4px}#pz button{flex:1;margin:2px 0;padding:8px 6px;font-size:13px}#pz button.on{background:var(--g);color:#201400}#pz button.go{display:block;width:100%;margin-top:10px;background:var(--g);color:#201400}
 #game>#rpb{top:138px;bottom:auto;right:10px;left:auto;height:34px;width:auto;padding:0 12px;background:#06160fcc}#game>#rpb[hidden]{display:none}
 #rpc{position:absolute;left:8px;top:140px;width:130px;border:2px solid var(--g);border-radius:10px;z-index:9;pointer-events:none}#rpc[hidden],#prize[hidden]{display:none}
-#prize{position:absolute;left:20px;right:20px;top:44%;z-index:10;background:var(--g);color:#201400;padding:14px;border-radius:16px;text-align:center;font-weight:700;pointer-events:none}#pz>div{max-height:92vh;overflow:auto}#pz input{width:100%;margin:6px 0}
+#prize{position:absolute;left:20px;right:20px;top:140px;z-index:10;background:var(--g);color:#201400;padding:14px;border-radius:16px;text-align:center;font-weight:700;pointer-events:none}#pz>div{max-height:92vh;overflow:auto}#pz input{width:100%;margin:6px 0}
+#live{place-items:end center;background:none;pointer-events:none;padding-bottom:20px}#live>div{border-width:4px;border-radius:18px}
 </style>
 
 </head>
@@ -158,7 +159,7 @@ html[data-th="লাল"] .panel,html[data-th="লাল"] #nav:not([hidden]),ht
 <div class="top"><a href="https://www.facebook.com/share/1DTkgQiYxN/" target="_blank" rel="noopener" aria-label="গেমের ফেসবুক পেইজ" class="rd" style="background:#1877f2">f</a><button class="rd" id="hSnd">🔊</button><span class="uw"><button class="rd" id="hUser" onclick="loginPop()" aria-label="প্রোফাইল">👤</button><button class="sign" onclick="loginPop()" id="noName">নাম এন্ট্রি নেই</button></span><button class="rd" id="hSet">⚙️</button><button class="note" onclick="hBoard()">সেরা খেলোয়াড়</button></div>
 <div class="title">দাড়িয়াবান্ধা</div><div class="sub">D A R I A B A N D H A</div>
 <div class="tag">দাগ পার হবি? আগে আমারে পার হ!</div><div class="tag2">নো জুতা, নো রেফারি, শুধু দৌড়।</div>
-<div class="gap"></div><small style="opacity:.8;text-shadow:0 1px 3px #000">ভার্সন ১৪</small><div class="dock">
+<div class="gap"></div><small style="opacity:.8;text-shadow:0 1px 3px #000">ভার্সন ১৬</small><div class="dock">
 <div class="row"><span class="pill" id="rank">🎖️ নতুন খেলোয়াড়</span><button class="link" onclick="rules()">কীভাবে খেলবেন ▾</button></div>
 <button class="big" onclick="tab(4)">মাঠে নামেন</button>
 <div class="quick"><button onclick="install()">📲<b>অ্যাপ ইন্সটল</b></button><button onclick="setup()">🌤️<b>মাঠের আয়োজন</b></button></div>
@@ -272,16 +273,19 @@ function shout(kind,i,force){
   const a=[...(LINE[kind]||[]),...(MORE[kind]||[])];S.say={n:++sayN,t:a[Math.random()*a.length|0],i};
 }
 const who=team=>{const a=S.p.map((p,i)=>p.t===team?i:-1).filter(i=>i>=0);return a[Math.random()*a.length|0]};
+let hist=[],histT=0,rp=null;
+const snap=()=>S.p.map((p,i)=>[Math.round(p.x),Math.round(p.y),S.air[i]?+Math.sin((.55-S.air[i].t)/.55*Math.PI).toFixed(2):0]);
 function act(id,k){
   const team=list[id]?list[id].team:0;if(!S||S.paused||S.rv||(S.cd[k+id]||0)>S.clock)return;
   const def=team!==S.att;if(k==='reach'&&!def)return;let i=S.last[id];
   if(S.p[i]?.t!==team){const d=p=>Math.min(...S.p.filter(q=>q.t!==team).map(q=>Math.hypot(p.x-q.x,p.y-q.y)));i=S.p.indexOf(S.p.filter(p=>p.t===team).sort((a,b)=>d(a)-d(b))[0])}
   S.cd[k+id]=S.clock+(k==='jump'?3.5:2);
-  if(k==='jump'){S.air[i]={t:.55};if(def)S.reach[i]={t:.55,r:48,jump:1};shout('jump',i)}else{S.reach[i]={t:.4,r:36};shout('reach',i)}
+  if(k==='jump'){S.air[i]={t:.55};
+    if(!def){const p=S.p[i];if(Math.abs(p.ty-p.y)<60)p.ty=p.y+(p.hd||1)*90}if(def)S.reach[i]={t:.55,r:48,jump:1};shout('jump',i)}else{S.reach[i]={t:.4,r:36};shout('reach',i)}
 }
 function review(team){
   const c=S.call;if(!c||S.rv||c.by!==team||S.used[team]>=2)return;
-  S.used[team]++;S.rv={t:5,ok:c.wrong,kind:c.kind,team};S.say=null;shout('rv',who(team),true);
+  S.used[team]++;S.rv={t:6,ok:c.wrong,kind:c.kind,team,fr:c.fr,pair:c.pair};S.say=null;shout('rv',who(team),true);
 }
 function verdict(){
   const r=S.rv,c=S.call;S.rv=S.call=null;if(!r.ok||!c)return;
@@ -318,6 +322,7 @@ function step(dt){
   if(S.win>=0)return;
   S.env||={time:O.time,sky:O.sky,dress:O.dress,mela:O.mela};
   if(S.paused)return;
+  if(S.freeze>0){S.freeze-=dt;return}
   if(S.rv){if((S.rv.t-=dt)<=0)verdict();return}
   if(S.call){const c=S.call;if((c.t-=dt)<=0)S.call=null;else if(c.wrong&&bot(c.by)&&c.t<4.5){review(c.by);return}}
   if(S.wait>0){S.wait-=dt;return}
@@ -328,10 +333,11 @@ function step(dt){
     if((think[t]-=dt)<=0){think[t]=b?[.3,.22,.16][LV]+Math.random()*.1:.25;if(!b||Math.random()>[.16,.08,.04][LV])ai(t,lv)}
   }
   S.clock+=dt;
+  if((histT+=dt)>.06){histT=0;hist.push(snap());if(hist.length>18)hist.shift()}
   for(const k in S.slip)if((S.slip[k].t-=dt)<=0)delete S.slip[k];
   if(!S.cow&&(S.cowT-=dt)<=0){const d=Math.random()<.5?1:-1;S.cow={d,x:d>0?-40:400,y:140+Math.random()*320,goat:Math.random()<.5};S.cowT=25+Math.random()*25;shout('cow',who(S.att),true)}
   if(S.cow){S.cow.x+=S.cow.d*60*dt;S.p.forEach((p,i)=>{if(!S.slip[i]&&!S.air[i]&&Math.hypot(p.x-S.cow.x,p.y-S.cow.y)<22)S.slip[i]={t:1.1}});if(S.cow.x<-50||S.cow.x>410)S.cow=null}
-  if(S.env.sky==='বৃষ্টি')S.p.forEach((p,i)=>{if(p.run&&!S.slip[i]&&!S.air[i]&&Math.random()<dt*(fast[S.own[i]]?.2:.06)){S.slip[i]={t:1};shout('slip',i,true)}});
+  if(S.env.sky==='বৃষ্টি')S.p.forEach((p,i)=>{if(p.run&&!S.slip[i]&&!S.air[i]&&Math.random()<dt*(hold[S.own[i]]?.2:.06)){S.slip[i]={t:1};shout('slip',i,true)}});
   if(S.env.mela==='চালু'&&Math.random()<dt/9)shout('slogan',who(Math.random()<.5?0:1));
   for(const k in S.trick)if((S.trick[k].t-=dt)<=0)delete S.trick[k];
   for(const k in S.fk)if((S.fk[k].t-=dt)<=0)delete S.fk[k];
@@ -345,13 +351,14 @@ function step(dt){
     const boost=(b?botFast:fast[S.own[j]])?1.6:1;
     const py=p.y,was=p.run;p.run=Math.hypot(p.tx-p.x,p.ty-p.y)>2;
     const tr=S.trick[j];let [gx,gy]=route(p);if(tr){gx=tr.x;gy=p.y}
-    const dx=gx-p.x,dy=gy-p.y,d=Math.hypot(dx,dy),m=Math.min(d,speed*boost*(S.slip[j]?0:1)*(tr?(tr.t>.45?1.25:.2):1)*dt);
+    const dx=gx-p.x,dy=gy-p.y,d=Math.hypot(dx,dy),m=Math.min(d,speed*boost*(S.air[j]&&p.t===S.att?2.1:1)*(S.slip[j]?0:1)*(tr?(tr.t>.45?1.25:.2):1)*dt);
     if(d>0){p.x+=dx/d*m;p.y+=dy/d*m}
     if(!b&&S.aut&&p.t===S.att&&S.own[S.p.indexOf(p)]<0){
       const g=danger(p);
-      if(g){const ax=Math.sign(p.x-g.x)||1,ay=Math.sign(p.y-g.y)||-1;p.x+=ax*speed*dt-(d>0?dx/d*m:0);p.y+=ay*speed*dt*.6-(d>0?dy/d*m:0)}
+      if(g&&!S.air[j]){const ax=Math.sign(p.x-g.x)||1,ay=Math.sign(p.y-g.y)||-1;p.x+=ax*speed*dt-(d>0?dx/d*m:0);p.y+=ay*speed*dt*.6-(d>0?dy/d*m:0)}
     }
     limit(p);
+    if(Math.abs(p.y-py)>.5)p.hd=Math.sign(p.y-py);
     if(p.t===S.att){
       const k=LINES.findIndex(y=>(py-y)*(p.y-y)<0);
       if(k>=0)shout('pass',S.p.findIndex(g=>g.t!==p.t&&g.i===k),true);
@@ -366,12 +373,13 @@ function step(dt){
     if(S.p.some(q=>q.t!==p.t&&Math.hypot(p.x-q.x,p.y-q.y)<42)&&(S.cd['b'+i]||0)<S.clock){S.cd['b'+i]=S.clock+4;if(def)S.reach[i]={t:.4,r:32};else if(LV)S.air[i]={t:.55}}});
   let hit=null,miss=false;
   for(const a of att)for(const g of def){const r=S.reach[S.p.indexOf(g)],d=Math.hypot(a.x-g.x,a.y-g.y);
-    if(d<(r?r.r:21)){if(S.air[S.p.indexOf(a)]&&!r?.jump)miss=true;else hit=hit||{r}}}
+    if(d<(r?r.r:21)){if(S.air[S.p.indexOf(a)]&&!r?.jump)miss=true;else hit=hit||{r,a:S.p.indexOf(a),g:S.p.indexOf(g)};if(miss)miss=miss===true?[S.p.indexOf(a),S.p.indexOf(g)]:miss}}
   const pos=S.p.map(p=>[p.x,p.y]);
-  if(miss&&!hit&&!S.call)S.call={t:6,kind:'miss',att:S.att,by:1-S.att,wrong:Math.random()<.35};
+  if(miss&&!hit&&!S.call)S.call={t:6,kind:'miss',att:S.att,by:1-S.att,wrong:Math.random()<.35,fr:[...hist,snap()],pair:miss};
   if(hit){
-    const lost=S.att,foul=!!hit.r?.jump&&Math.random()<.4;reset(1-S.att,S.score,'ছোঁয়া লেগেছে! দল বদল');
-    S.call={t:6,kind:'foul',att:lost,by:lost,wrong:foul,pos};
+    const lost=S.att,foul=!!hit.r?.jump&&Math.random()<.4,fr=[...hist,snap()];hist=[];
+    if(foul)fr.slice(-7).forEach((f,n,a)=>{const k=(n+1)/a.length,d=f[hit.a][1]<f[hit.g][1]?-1:1;f[hit.g]=[f[hit.g][0],f[hit.g][1]+d*22*k,.6*k]});reset(1-S.att,S.score,'ছোঁয়া লেগেছে! দল বদল');
+    S.call={t:6,kind:'foul',att:lost,by:lost,wrong:foul,pos,fr,pair:[hit.a,hit.g]};
     const oops=Math.random()<.6;shout(oops?'oops':'got',who(oops?lost:1-lost),true);return;
   }
   for(const a of att){
@@ -495,25 +503,23 @@ setInterval(()=>{
   const c=S.call,left=2-(S.used?.[me]||0);$('rvb').hidden=!(c&&c.by===me&&left>0&&!S.rv);$('rvb').textContent='রিভিউ নিন ('+left+')';
   const r=S.rv,l=$('live');l.hidden=!r;if(!r){shown='';return}
   const done=r.t<2.8,key=r.kind+done;if(key===shown)return;shown=key;
-  const gap=r.kind==='foul'?(r.ok?34:0):(r.ok?0:30);
-  const pic=r.kind==='foul'?`<rect x="0" y="62" width="200" height="8" fill="#fff"/><ellipse cx="100" cy="${66-gap}" rx="14" ry="22" fill="#b07a50"/>`:`<circle cx="${80-gap/2}" cy="55" r="20" fill="#2867c9"/><circle cx="${120+gap/2}" cy="55" r="20" fill="#d32f2f"/>`;
   const txt=!done?'দেখা হচ্ছে...':r.kind==='foul'?(r.ok?'পা দাগ থেকে উঠে গেছে: ফাউল!':'পা দাগেই ছিল: ছোঁয়া বহাল'):(r.ok?'ছোঁয়া লেগেছে: আউট!':'ছোঁয়া লাগেনি: খেলা চলবে');
-  l.innerHTML=`<div><b>● LIVE</b> মামুনের ফোনে রিভিউ<svg viewBox="0 0 200 110">${pic}</svg><p>${txt}</p></div>`;
+  l.innerHTML=`<div><b>● LIVE</b> মামুনের ফোনে রিভিউ (ক্লোজ ভিউ)<p>${txt}</p></div>`;
 },100);
 let buf=[],clip=null,best=null,key='',playT=null,tmSent='';
 function drum(){if(!AC||!O.snd)return;[0,.18,.32].forEach(d=>{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+d;o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(50,t+.15);g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.2)})}
 let beat=0;
 function play(fr){
-  clearInterval(playT);const c=$('rpc'),x=c.getContext('2d');let n=0;c.hidden=false;
-  playT=setInterval(()=>{const f=fr[n++];if(!f){clearInterval(playT);c.hidden=true;return}
-    x.fillStyle='#7a5030';x.fillRect(0,0,180,300);x.fillStyle='#fff';for(const y of f.l)x.fillRect(15,y/2,150,2);x.fillRect(89,50,2,200);x.fillText('রিপ্লে',8,14);
-    for(const [a,b,t] of f.p){x.fillStyle=t?'#4b8bff':'#ff4a4a';x.beginPath();x.arc(a/2,b/2,8,0,7);x.fill()}},160);
+  if(!fr||rp)return;const last=fr[fr.length-1];let pair=[0,0],m=1e9;
+  S.p.forEach((a,i)=>S.p.forEach((g,j)=>{if(a.t===S.att&&g.t!==S.att&&last[i]&&last[j]){const d=Math.hypot(last[i][0]-last[j][0],last[i][1]-last[j][1]);if(d<m){m=d;pair=[i,j]}}}));
+  rp={fr,pair,t0:performance.now()};const n=fr.length*.17+.8;if(mode==='guest')send({t:'rp',n});else S.freeze=n;
+  setTimeout(()=>rp=null,n*1000);
 }
 setInterval(()=>{
   if($('game').hidden||!S){buf=[];best=clip=null;key='';tmSent='';return}
   if(S.env)Object.assign(O,S.env);
   const tm=O.tname+'|'+O.cap;if(tm!==tmSent){tmSent=tm;if(mode==='guest')send({t:'tm',n:O.tname,c:O.cap});else{S.nm[me]=O.tname;S.cap[me]=O.cap}}
-  if(!S.paused&&S.wait<=0){buf.push({p:S.p.map(p=>[p.x,p.y,p.t]),l:[...LINES]});if(buf.length>30)buf.shift()}
+  if(!S.paused&&!rp&&S.wait<=0){buf.push(snap());if(buf.length>30)buf.shift()}
   const k=S.score+'|'+S.att;if(key&&k!==key&&buf.length>5){clip=buf.slice();if(k.split('|')[0]!==key.split('|')[0])best=clip;buf=[]}key=k;
   $('rpb').hidden=!clip;$('rpb').textContent=S.win>=0?'সেরা মুহূর্ত':'রিপ্লে';
   const pr=$('prize'),mela=O.mela==='চালু';pr.hidden=!(mela&&S.win>=0);
@@ -667,7 +673,7 @@ function host(){
       if(id<0)return;
       list[id].seen=Date.now();
       if(!list[id].on){list[id].on=true;sync()}
-      if(d.t==='env'){if(['time','sky','dress','mela'].includes(d.k)&&S.env)S.env[d.k]=d.v}else if(d.t==='tm'){const t=list[id].team;S.nm[t]=String(d.n).slice(0,12);S.cap[t]=+d.c||0}else if(d.t==='act'){act(id,d.k)}else if(d.t==='rv'){review(list[id].team)}else if(d.t==='pause'){S.paused=!!d.on}else if(d.t==='run'){hold[id]=!!d.on}else if(d.t==='fake'){fake(id,d.d<0?-1:1)}else if(d.t==='up'){drop(id,d.i)}else if(d.t==='cmd'){take(id,d.i,+d.x,+d.y)}else if(d.t==='team'||d.t==='ready')apply(id,d.t);
+      if(d.t==='rp'){if(!S.rv)S.freeze=Math.min(5,+d.n||0)}else if(d.t==='env'){if(['time','sky','dress','mela'].includes(d.k)&&S.env)S.env[d.k]=d.v}else if(d.t==='tm'){const t=list[id].team;S.nm[t]=String(d.n).slice(0,12);S.cap[t]=+d.c||0}else if(d.t==='act'){act(id,d.k)}else if(d.t==='rv'){review(list[id].team)}else if(d.t==='pause'){S.paused=!!d.on}else if(d.t==='run'){hold[id]=!!d.on}else if(d.t==='fake'){fake(id,d.d<0?-1:1)}else if(d.t==='up'){drop(id,d.i)}else if(d.t==='cmd'){take(id,d.i,+d.x,+d.y)}else if(d.t==='team'||d.t==='ready')apply(id,d.t);
     });
     c.on('close',()=>id>=0&&conns[id]===c&&offline(id));
   });
@@ -942,6 +948,12 @@ function match3d(){
   let bt='',bs=null,fn=0;
   const beast=(body,sz)=>{const g=new THREE.Group(),mat=new THREE.MeshLambertMaterial({color:body}),bx=(w,h,d,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);g.add(m)};bx(1.3,.6,.55,0,.8,0);bx(.45,.45,.35,.8,1.15,0);for(const x of [-.5,.5])for(const z of [-.18,.18])bx(.14,.55,.14,x,.27,z);g.scale.setScalar(sz);W.sc.add(g);return g};
   const cow=beast(0x8a4b2a,1.2),goat=beast(0xe8e4da,.7);
+  const duck=new THREE.Group();W.sc.add(duck);let winAt=0,cry=0;
+  const part=(geo,c,x,y,z,sx=1,sy=1,sz=1)=>{const m=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:c}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);duck.add(m);return m};
+  const ball9=r=>new THREE.SphereGeometry(r,14,10);
+  part(ball9(.38),0xffffff,0,.55,0,1.35,.85,.9);part(ball9(.2),0xffffff,.45,1.02,0);part(new THREE.CylinderGeometry(.08,.11,.4,8),0xffffff,.38,.82,0);
+  part(new THREE.BoxGeometry(.24,.07,.17),0xff9a1f,.69,.98,0);for(const z of [-.14,.14]){part(ball9(.035),0x111111,.6,1.08,z*.8);part(new THREE.BoxGeometry(.22,.05,.14),0xff9a1f,.06,.04,z);part(new THREE.CylinderGeometry(.035,.035,.3,6),0xff9a1f,0,.18,z)}
+  part(new THREE.ConeGeometry(.16,.35,8),0xffffff,-.56,.7,0).rotation.z=1;
   const stars=[0,1].map(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.fillStyle='#ffd21f';x.font='56px sans-serif';x.textAlign='center';x.fillText('★',32,52);const q=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c)}));q.scale.set(.6,.6,1);W.sc.add(q);return q});
   const flags=new THREE.Group();W.sc.add(flags);for(let i=0;i<60;i++){const f=new THREE.Mesh(new THREE.ConeGeometry(.2,.45,3),new THREE.MeshBasicMaterial({color:[0xe63946,0xffc933,0x2a9d8f,0x4b8bff][i%4]}));f.rotation.x=Math.PI;f.position.set(i<30?-6.8:6.8,2.7,-9+(i%30)*.62);flags.add(f)}const last=[],foot=new THREE.CircleGeometry(.11,8);
   const prints=[...Array(240)].map(()=>{const q=new THREE.Mesh(foot,new THREE.MeshBasicMaterial({color:0x2e1c0e,transparent:true,opacity:0,depthWrite:false}));q.rotation.x=-1.571;q.scale.y=1.8;q.position.y=.085;W.sc.add(q);return q});
@@ -952,19 +964,23 @@ function match3d(){
       const t=now/1000;W.tick(t);W.court(LINES);flags.visible=O.mela==='চালু';
       const an=S.cow,prz=S.win>=0&&O.mela==='চালু';cow.visible=goat.visible=false;
       if(an){const q=an.goat?goat:cow;q.visible=true;q.position.set((an.x-180)/30,0,(an.y-300)/30);q.rotation.y=an.d>0?0:Math.PI}
-      else if(prz){goat.visible=true;goat.position.set(0,0,0)}
+      duck.visible=false;if(!prz)winAt=0;
       stars.forEach(q=>q.visible=false);prints.forEach(q=>q.material.opacity=Math.max(0,q.material.opacity-.0009));P.forEach(m=>m.visible=false);
       const d=Math.max(23,5.6/(.52*W.cam.aspect)+4.5);W.cam.position.set(0,d*.84,d*(O.cam==='কাছে'?.42:.54));if(O.cam==='কাছে')W.cam.position.multiplyScalar(.9);W.cam.lookAt(0,0,.6);
-      S.p.forEach((p,i)=>{const k=p.t*6+p.i,m=P[k];m.visible=true;const x=(p.x-180)/30,z=(p.y-300)/30,dx=x-m.position.x,dz=z-m.position.z;
+      const V=S.rv?.fr?{fr:S.rv.fr,pair:S.rv.pair,k:(6-S.rv.t)/3}:rp?{fr:rp.fr,pair:rp.pair,k:(performance.now()-rp.t0)/(rp.fr.length*170)}:null;
+      const F=V&&V.fr[Math.min(V.fr.length-1,Math.floor(V.k*V.fr.length))];
+      if(F){const a=F[V.pair[0]],g=F[V.pair[1]],cx=((a[0]+g[0])/2-180)/30,cz=((a[1]+g[1])/2-300)/30;W.cam.position.set(cx+3.4,1.7,cz+1.3);W.cam.lookAt(cx,.6,cz)}
+      S.p.forEach((q9,i)=>{const p=F?{...q9,x:F[i][0],y:F[i][1],run:true}:q9;const k=p.t*6+p.i,m=P[k];m.visible=true;const x=(p.x-180)/30,z=(p.y-300)/30,dx=x-m.position.x,dz=z-m.position.z;
         m.rotation.x=S.slip?.[i]?-1.2:0;const p9=S.p[i];if(p9&&p9.i===(S.cap?.[p9.t]||0)){const q=stars[p9.t];q.visible=true;q.position.set(m.position.x,2.5,m.position.z)}
-        if(S.reach?.[i])m.arms[0].rotation.x=m.arms[1].rotation.x=-1.6;
+        if(F&&i===V.pair[1])m.arms[0].rotation.x=m.arms[1].rotation.x=-1.5;
+        if(!F&&S.reach?.[i])m.arms[0].rotation.x=m.arms[1].rotation.x=-1.6;
         let face=null;
         if(p.t!==S.att){const a=S.p.filter(q=>q.t===S.att).reduce((u,q)=>Math.hypot(q.x-p.x,q.y-p.y)<Math.hypot(u.x-p.x,u.y-p.y)?q:u);face=a.y<p.y?Math.PI:0}
         else if(p.run&&Math.hypot(dx,dz)>.01&&Math.hypot(dx,dz)<2)face=Math.atan2(dx,dz);
         if(face!==null){const r=face-m.rotation.y;m.rotation.y+=Math.atan2(Math.sin(r),Math.cos(r))*.2}
         const fk=S.fk?.[i];const tr=S.trick?.[i];m.rotation.z=fk?-fk.d*.5:tr?-tr.d*.35:0;if(fk)m.rotation.y=fk.d*1.57;
-        step3(k,x,z);const air=S.air?.[i],rc=S.reach?.[i];
-        m.position.set(x+(fk?fk.d*Math.sin((.7-fk.t)/.7*Math.PI)*.7:0),air?Math.sin((.55-air.t)/.55*Math.PI)*1.2:0,z);pose(m,p.run?Math.sin(t*13+i)*.9:Math.sin(t*2+i)*.08);
+        if(!F)step3(k,x,z);const air=S.air?.[i],rc=S.reach?.[i];
+        m.position.set(x+(fk?fk.d*Math.sin((.7-fk.t)/.7*Math.PI)*.7:0),F?F[i][2]*1.6:air?Math.sin((.55-air.t)/.55*Math.PI)*2:0,z);pose(m,p.run?Math.sin(t*13+i)*.9:Math.sin(t*2+i)*.08);
         m.ring.visible=Object.values(sel).includes(i)||jsel===i||p.down;
         const n=S.own[i]>=0&&list.length?list[S.own[i]]?.name:'';
         if(n!==(names[k]?.n||'')){if(names[k])m.remove(names[k]);names[k]=null;if(n){names[k]=label(n);names[k].n=n;names[k].position.y=2.5;m.add(names[k])}}
@@ -972,6 +988,14 @@ function match3d(){
       const b=bubble&&now<bubble.end?bubble:null;
       if((b?b.t:'')!==bt){bt=b?b.t:'';if(bs)W.sc.remove(bs);bs=b?label(bt):null;if(bs)W.sc.add(bs)}
       if(bs&&b)bs.position.set((b.p.x-180)/30*.8,3.2,(b.p.y-300)/30);
+      if(prz){
+        winAt||=performance.now();const e=(performance.now()-winAt)/1000,khasi=Math.min(...S.score)===0,pet=khasi?goat:duck;
+        const w=S.p.filter(p=>p.t===S.win),cx=w.reduce((a,p)=>a+(p.x-180)/30,0)/w.length,cz=w.reduce((a,p)=>a+(p.y-300)/30,0)/w.length+1.4;
+        const k=Math.min(1,e/3.5);pet.visible=true;pet.scale.setScalar(khasi?1.1:1.5);
+        pet.position.set(-7+(cx+7)*k,khasi?Math.abs(Math.sin(e*7))*.55:Math.abs(Math.sin(e*9))*.08,cz);pet.rotation.set(khasi?0:Math.sin(e*9)*.22,k<1?0:-1.57,0);
+        w.forEach(p=>{const m=P[p.t*6+p.i];m.position.y=Math.abs(Math.sin(e*8+p.i))*.6;m.rotation.y=Math.sin(e*3+p.i)*.8;m.arms[0].rotation.set(0,0,-2.6);m.arms[1].rotation.set(0,0,2.6)});
+        if(e*1000>cry){cry=e*1000+1800;talk(khasi?'ম্যাঁ ম্যাঁ!':'প্যাঁক প্যাঁক!')}
+      }else{cry=0;P.forEach(m=>m.arms.forEach(a=>a.rotation.z=0))}
       W.R.render(W.sc,W.cam);
     }
   };
