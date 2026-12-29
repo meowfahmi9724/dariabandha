@@ -1035,15 +1035,32 @@ function match3d(){
   for(let i=0;i<12;i++){const m=W.man(i<6?0xc9302c:0x2759b8);m.scale.setScalar(1.35);const r=W.add(new THREE.TorusGeometry(.6,.07,6,24),0xffe14d,0,.1,0,m);r.rotation.x=1.571;m.ring=r;P.push(m)}
   let bt='',bs=null,fn=0;
   const beast=(body,sz)=>{const g=new THREE.Group(),mat=new THREE.MeshLambertMaterial({color:body}),bx=(w,h,d,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);g.add(m)};bx(1.3,.6,.55,0,.8,0);bx(.45,.45,.35,.8,1.15,0);for(const x of [-.5,.5])for(const z of [-.18,.18])bx(.14,.55,.14,x,.27,z);g.scale.setScalar(sz);W.sc.add(g);return g};
-  const cow=beast(0x8a4b2a,1.2),goat=beast(0xe8e4da,.7);
+  const cow=beast(0x8a4b2a,1.2),goat=new THREE.Group();goat.scale.setScalar(.7);W.sc.add(goat);
   const cg9=new THREE.BufferGeometry(),pos=[],col=[];for(let i=0;i<350;i++){pos.push(Math.random()*9-4.5,Math.random()*7,Math.random()*7-3);const c=new THREE.Color().setHSL(Math.random(),.9,.6);col.push(c.r,c.g,c.b)}
   cg9.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));cg9.setAttribute('color',new THREE.Float32BufferAttribute(col,3));const conf=new THREE.Points(cg9,new THREE.PointsMaterial({size:.14,vertexColors:true}));conf.visible=false;W.sc.add(conf);
   const duck=new THREE.Group();W.sc.add(duck);let winAt=0,cry=0;
-  const part=(geo,c,x,y,z,sx=1,sy=1,sz=1)=>{const m=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:c}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);duck.add(m);return m};
-  const ball9=r=>new THREE.SphereGeometry(r,14,10);
-  part(ball9(.38),0xffffff,0,.55,0,1.35,.85,.9);part(ball9(.2),0xffffff,.45,1.02,0);part(new THREE.CylinderGeometry(.08,.11,.4,8),0xffffff,.38,.82,0);
-  part(new THREE.BoxGeometry(.24,.07,.17),0xff9a1f,.69,.98,0);for(const z of [-.14,.14]){part(ball9(.035),0x111111,.6,1.08,z*.8);part(new THREE.BoxGeometry(.22,.05,.14),0xff9a1f,.06,.04,z);part(new THREE.CylinderGeometry(.035,.035,.3,6),0xff9a1f,0,.18,z)}
-  part(new THREE.ConeGeometry(.16,.35,8),0xffffff,-.56,.7,0).rotation.z=1;
+  const ball9=r=>new THREE.SphereGeometry(r,20,14);
+  const part=(g,geo,c,x,y,z,sx=1,sy=1,sz=1)=>{const m=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:c}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);g.add(m);return m};
+  const limb=(g,c,a,b,r1,r2)=>{const A=new THREE.Vector3(...a),d=new THREE.Vector3(...b).sub(A),m=part(g,new THREE.CylinderGeometry(r2,r1,d.length(),10),c,0,0,0);m.position.copy(A).addScaledVector(d,.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return m};
+  // দেশি হাঁস: সাদা শরীর, বাঁকা গলা, চ্যাপ্টা ঠোঁট
+  const W9=0xf4f1e8,G9=0x9a8f80,O9=0xf08a12;
+  part(duck,ball9(.34),W9,-.04,.46,0,1.55,.85,.95).rotation.z=.12;part(duck,ball9(.25),W9,.26,.48,0,1,1.05,1);
+  limb(duck,W9,[.34,.55,0],[.52,.82,0],.13,.075);limb(duck,W9,[.52,.82,0],[.48,1.06,0],.075,.07);part(duck,ball9(.07),W9,.52,.82,0);
+  part(duck,ball9(.13),W9,.52,1.1,0,1.2,1,1);part(duck,ball9(.07),O9,.72,1.06,0,2,.42,1.15).rotation.z=-.1;
+  limb(duck,W9,[-.42,.52,0],[-.75,.72,0],.17,.01);
+  for(const z of [-1,1]){part(duck,ball9(.23),G9,-.13,.52,z*.27,1.6,.72,.28).rotation.z=.14;limb(duck,G9,[-.3,.54,z*.29],[-.7,.66,z*.08],.08,.005);
+    part(duck,ball9(.027),0x111111,.58,1.14,z*.115);limb(duck,O9,[0,.25,z*.13],[.03,.04,z*.13],.035,.03);part(duck,ball9(.09),O9,.1,.035,z*.14,1.35,.25,1)}
+  // খাসি: লম্বা ঝোলা কান, পিছনে বাঁকা শিং, দাড়ি, খুর
+  const B9=0x8b5a32,D9=0x2b1b12,C9=0xe9dcc3;
+  part(goat,ball9(.42),B9,-.05,.86,0,1.55,.85,.8);part(goat,ball9(.3),B9,.36,.9,0,1,1.05,.95);part(goat,ball9(.3),B9,-.45,.9,0,1.05,1,1);
+  part(goat,ball9(.3),C9,-.02,.74,0,1.6,.6,.85);limb(goat,D9,[-.55,1.17,0],[.5,1.16,0],.045,.045);
+  limb(goat,B9,[.45,.98,0],[.78,1.38,0],.2,.12);
+  part(goat,ball9(.17),B9,.83,1.43,0,1.15,1,.9);limb(goat,B9,[.86,1.43,0],[1.14,1.25,0],.14,.075);part(goat,ball9(.08),C9,1.14,1.25,0);
+  limb(goat,D9,[1.02,1.22,0],[.98,.98,0],.055,.004);limb(goat,B9,[-.72,1,0],[-.9,1.22,0],.07,.015);
+  for(const z of [-1,1]){limb(goat,D9,[.8,1.55,z*.08],[.68,1.76,z*.13],.045,.028);limb(goat,D9,[.68,1.76,z*.13],[.48,1.82,z*.18],.028,.004);
+    limb(goat,D9,[.76,1.48,z*.15],[.7,1.3,z*.32],.04,.085);limb(goat,D9,[.7,1.3,z*.32],[.72,1.1,z*.36],.085,.01);
+    part(goat,ball9(.034),0x111111,.94,1.47,z*.135);
+    for(const x of [-.45,.38]){const k=x<0?-.08:.02;limb(goat,B9,[x,.8,z*.21],[x+k,.42,z*.21],.11,.06);limb(goat,B9,[x+k,.42,z*.21],[x+k*.3,.1,z*.21],.055,.045);limb(goat,D9,[x+k*.3,.12,z*.21],[x+k*.3,0,z*.21],.05,.07)}}
   const stars=[0,1].map(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.fillStyle='#ffd21f';x.font='56px sans-serif';x.textAlign='center';x.fillText('★',32,52);const q=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c)}));q.scale.set(.6,.6,1);W.sc.add(q);return q});
   const flags=new THREE.Group();W.sc.add(flags);for(let i=0;i<60;i++){const f=new THREE.Mesh(new THREE.ConeGeometry(.2,.45,3),new THREE.MeshBasicMaterial({color:[0xe63946,0xffc933,0x2a9d8f,0x4b8bff][i%4]}));f.rotation.x=Math.PI;f.position.set(i<30?-6.8:6.8,2.7,-9+(i%30)*.62);flags.add(f)}const last=[],foot=new THREE.CircleGeometry(.11,8);
   const prints=[...Array(240)].map(()=>{const q=new THREE.Mesh(foot,new THREE.MeshBasicMaterial({color:0x2e1c0e,transparent:true,opacity:0,depthWrite:false}));q.rotation.x=-1.571;q.scale.y=1.8;q.position.y=.085;W.sc.add(q);return q});
@@ -1087,10 +1104,10 @@ function match3d(){
           if(i===cap%6){m.position.set(0,.3+1.45*up+hop,.6);m.rotation.y=spin;m.legs[0].rotation.x=m.legs[1].rotation.x=-1.45;m.arms[0].rotation.set(0,0,-2.85);m.arms[1].rotation.set(0,0,2.85)}
           else{const a=n++*1.2566+t9*.35,near=n<3,r=near?.55:1.5,bx=near?(n===1?-.42:.42):Math.sin(a)*r,bz=near?.6:.6+Math.cos(a)*r,y=Math.abs(Math.sin(t9*7+(near?0:i)))*.35;
             m.position.set(bx,y,bz);m.rotation.y=near?0:a+3.14;m.legs[0].rotation.x=m.legs[1].rotation.x=0;m.arms[0].rotation.set(0,0,near?(n===1?-.3:-2.7):-2.5);m.arms[1].rotation.set(0,0,near?(n===2?.3:2.7):2.5)}}
-        if(prz){const pet=khasi?goat:duck;pet.visible=true;pet.scale.setScalar(khasi?.9:1.25);pet.position.set(0,1+2.5*up+hop+Math.abs(Math.sin(t9*3.5))*.25,.6);pet.rotation.set(0,spin-1.57,0);
+        if(prz){const pet=khasi?goat:duck;pet.visible=true;pet.scale.setScalar(khasi?.9:1.25);pet.position.set(0,1+3.1*up+hop+Math.abs(Math.sin(t9*3.5))*.25,.6);pet.rotation.set(0,spin*.5-.5,0);
           if(t9*1000>cry){cry=t9*1000+1800;talk(khasi?'ম্যাঁ ম্যাঁ!':'প্যাঁক প্যাঁক!')}}
         const q=conf.geometry.attributes.position;for(let i=0;i<q.count;i++){let y=q.getY(i)-.04;if(y<0)y=7;q.setY(i,y)}q.needsUpdate=true;
-        const z=Math.min(1,t9/1.5);W.cam.position.lerp(new THREE.Vector3(Math.sin(t9*.4)*3,4.6,10),z);W.cam.lookAt(0,1.6*z,.6);
+        const z=Math.min(1,t9/1.5);W.cam.position.lerp(new THREE.Vector3(Math.sin(t9*.4)*3,4.6,10),z);W.cam.lookAt(0,2.5*z,.6);
       }else{cry=0;P.forEach(m=>m.arms.forEach(a=>a.rotation.z=0))}
             W.R.render(W.sc,W.cam);
       if(S.win>=0&&!shot&&performance.now()-winAt>2800){const k9=$('g3');shot=document.createElement('canvas');shot.width=k9.width;shot.height=k9.height;shot.getContext('2d').drawImage(k9,0,0)}
