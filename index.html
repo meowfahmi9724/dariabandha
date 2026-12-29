@@ -114,6 +114,11 @@ body.play #bar{display:none}
 body.home #nav{display:none}#nav button{margin:0;padding:6px 2px;border:0;background:none;font-size:12px;opacity:.7}#nav button.on{opacity:1;color:var(--g);background:#ffc93322}#nav i{display:block;font-style:normal;font-size:24px}
 body:not(.home) #menu,body:not(.home) #social{padding-bottom:96px}
 #acts{position:fixed;right:10px;bottom:62px;z-index:9;width:170px;touch-action:none;user-select:none}#acts div{display:flex;gap:6px}#acts button{margin:3px 0;padding:10px 4px;font-size:14px;background:#06160fcc;touch-action:none}#acts #dash{padding:20px;border:2px solid var(--g)}
+/* বোতাম মাঠের বাইরে নিচের ফালিতে */
+body.d3 #game{background:#0b2318}body.d3 #g3{height:calc(100% - 128px)}
+#game #acts{left:144px;right:10px;bottom:10px;width:auto}#game #acts button{height:50px;margin:0;padding:4px}
+#game #acts div{margin-bottom:8px}#game #acts #dash{width:calc(100% - 112px);display:block;padding:4px}
+#game>button{height:50px;margin:0}
 </style>
 
 </head>
@@ -130,7 +135,7 @@ body:not(.home) #menu,body:not(.home) #social{padding-bottom:96px}
 <div class="top"><a href="https://www.facebook.com/share/1DTkgQiYxN/" target="_blank" rel="noopener" aria-label="গেমের ফেসবুক পেইজ" class="rd" style="background:#1877f2">f</a><button class="rd" id="hSnd">🔊</button><span class="uw"><button class="rd" id="hUser" onclick="loginPop()" aria-label="প্রোফাইল">👤</button><button class="sign" onclick="loginPop()" id="noName">নাম এন্ট্রি নেই</button></span><button class="rd" id="hSet">⚙️</button><button class="note" onclick="hBoard()">সেরা খেলোয়াড়</button></div>
 <div class="title">দাড়িয়াবান্ধা</div><div class="sub">D A R I A B A N D H A</div>
 <div class="tag">দাগ পার হবি? আগে আমারে পার হ!</div><div class="tag2">নো জুতা, নো রেফারি, শুধু দৌড়।</div>
-<div class="gap"></div><div class="dock">
+<div class="gap"></div><small style="opacity:.8;text-shadow:0 1px 3px #000">ভার্সন ৮</small><div class="dock">
 <div class="row"><span class="pill" id="rank">🎖️ নতুন খেলোয়াড়</span><button class="link" onclick="rules()">কীভাবে খেলবেন ▾</button></div>
 <button class="big" onclick="tab(4)">মাঠে নামেন</button>
 <div class="quick"><button onclick="install()">📲<b>অ্যাপ ইন্সটল</b></button><button onclick="setup()">🌤️<b>মাঠের আয়োজন</b></button></div>
@@ -369,9 +374,12 @@ function noise(vol,dur,f){
 function whistle(){const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=2300;g.gain.value=.08;o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+.35)}
 addEventListener('pointerdown',()=>{if(!AC)AC=new AudioContext();AC.resume()});
 function talk(t){
-  if(!O.talk||!O.snd||!window.speechSynthesis||!t)return;
+  if(document.hidden||!O.talk||!O.snd||!window.speechSynthesis||!t)return;
   try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t),vs=speechSynthesis.getVoices().filter(v=>/^bn/i.test(v.lang));u.lang='bn-BD';if(vs.length)u.voice=vs[Math.random()*vs.length|0];u.pitch=.85+Math.random()*.45;u.rate=1.05;speechSynthesis.speak(u)}catch(e){}
 }
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){window.speechSynthesis?.cancel();AC?.suspend();hold[myId]=false}else AC?.resume();
+});
 function fx(now){
   if(AC){if(!amb)amb=noise(0,0,500);amb.gain.value=O.snd&&!$('game').hidden?.05+Math.sin(now/700)*.015:0}
   const k=S.note+S.score+S.att;
